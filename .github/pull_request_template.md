@@ -1,7 +1,7 @@
 ## What this changes
 
 <!-- One or two sentences. What problem does this solve for someone running
-     `gammx` on their own repository? -->
+     `octx` on their own repository? -->
 
 ## Why
 
