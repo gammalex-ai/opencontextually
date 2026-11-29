@@ -1,6 +1,6 @@
 """Tests for the three "rough edges" fixed together:
 
-  - `gammx "task" -json` (single dash) used to produce a bare, unhelpful
+  - `octx "task" -json` (single dash) used to produce a bare, unhelpful
     argparse error with no indication of what to do instead. It must
     still be rejected (never silently accepted as `--json`), but with a
     hint suggesting the correct flag.
@@ -47,15 +47,51 @@ def test_version_flag_does_not_require_a_task():
     assert "the following arguments are required" not in result.stderr
 
 
-def test_module_invocation_uses_gammx_as_the_primary_name():
-    assert DEFAULT_PROG == "gammx"
+def test_module_invocation_uses_octx_as_the_primary_name():
+    assert DEFAULT_PROG == "octx"
 
 
-def test_gammx_is_installed_with_legacy_cli_aliases():
+def test_octx_is_installed_with_legacy_cli_aliases():
     pyproject = (FIXTURE_ROOT.parent.parent / "pyproject.toml").read_text()
     expected_entry_point = "opencontextually.cli:main"
-    for command in ("gammx", "gctx", "octx", "opencontextually"):
+    for command in ("octx", "opencontextually", "gctx", "gammx"):
         assert f'{command} = "{expected_entry_point}"' in pyproject
+
+
+def _run_as(prog, *args):
+    # Run the real entry point with argv[0] set to `prog`, the way a
+    # console script installed under that name would be invoked.
+    code = (
+        "import sys; from opencontextually.cli import main; "
+        f"sys.argv[0] = {prog!r}; sys.exit(main(sys.argv[1:]))"
+    )
+    return subprocess.run(
+        [sys.executable, "-c", code, *args],
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_gammx_alias_still_works_but_prints_a_rename_notice():
+    result = _run_as("gammx", "--version")
+    assert result.returncode == 0
+    assert __version__ in result.stdout
+    assert "renamed to 'octx'" in result.stderr
+
+
+def test_gammx_rename_notice_never_touches_json_stdout():
+    import json
+
+    result = _run_as("gammx", "fix the authentication bug", "--root", str(FIXTURE_ROOT), "--json")
+    assert result.returncode == 0
+    json.loads(result.stdout)  # stdout is still pure JSON
+    assert "renamed to 'octx'" in result.stderr
+
+
+def test_octx_prints_no_rename_notice():
+    result = _run_as("octx", "--version")
+    assert result.returncode == 0
+    assert "renamed" not in result.stderr
 
 
 # --- -json (single dash) friendly hint ----------------------------------

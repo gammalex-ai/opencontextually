@@ -107,16 +107,16 @@ jobs:
 
           PACKAGE_VERSION="$(/tmp/wheel-smoke-venv/bin/python -c "import importlib.metadata as m; print(m.version('opencontextually'))")"
           MODULE_VERSION="$(/tmp/wheel-smoke-venv/bin/python -c "import opencontextually; print(opencontextually.__version__)")"
-          CLI_VERSION="$(/tmp/wheel-smoke-venv/bin/gammx --version | awk '{print $2}')"
+          CLI_VERSION="$(/tmp/wheel-smoke-venv/bin/octx --version | awk '{print $2}')"
 
           echo "package metadata: $PACKAGE_VERSION"
           echo "opencontextually.__version__: $MODULE_VERSION"
-          echo "gammx --version: $CLI_VERSION"
+          echo "octx --version: $CLI_VERSION"
 
           test "$PACKAGE_VERSION" = "$MODULE_VERSION"
           test "$PACKAGE_VERSION" = "$CLI_VERSION"
 
-          # gammx is the primary command; gctx/octx/opencontextually are
+          # octx is the primary command; opencontextually/gctx/gammx are
           # kept as aliases to the same entry point. Every one of them
           # must actually be on PATH and runnable from a clean install,
           # not just the one this job happened to check above.
@@ -124,7 +124,7 @@ jobs:
           # flag and immediately starts a stdio server, so invoking it
           # like the others would just hang the job -- its own extra is
           # exercised in the `package` job's console-script check.)
-          for script in gctx octx opencontextually; do
+          for script in opencontextually gctx gammx; do
             /tmp/wheel-smoke-venv/bin/"$script" --version
           done
       - uses: actions/upload-artifact@v7
