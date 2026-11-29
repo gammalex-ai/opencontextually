@@ -76,12 +76,12 @@ jobs:
           set -eu
           python -m venv /tmp/wheel-venv
           /tmp/wheel-venv/bin/pip install --force-reinstall "dist/$(basename dist/*.whl)[mcp]"
-          # gammx/gctx/octx/opencontextually all support --version.
+          # octx/opencontextually/gctx/gammx all support --version.
           # opencontextually-mcp has no --version flag and immediately
           # starts a stdio server on invocation, so it is exercised by
           # importing its module (requires the `mcp` extra, installed
           # above) rather than running it, to avoid hanging the job.
-          for script in gammx gctx octx opencontextually; do
+          for script in octx opencontextually gctx gammx; do
             /tmp/wheel-venv/bin/"$script" --version
           done
           /tmp/wheel-venv/bin/python -c "import opencontextually.mcp"

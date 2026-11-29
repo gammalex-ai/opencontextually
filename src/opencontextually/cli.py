@@ -1,4 +1,4 @@
-"""CLI entry point for the `gammx` command and its compatibility aliases.
+"""CLI entry point for the `octx` command and its compatibility aliases.
 
 No subcommands: one positional task, one --root flag, plain-text output via
 ContextPackage.render() -- the only rendering path in the codebase.
@@ -17,7 +17,7 @@ from . import __version__, get_context
 # --- bug fix: "-json" (single dash) produced a bare, unhelpful argparse
 # error -------------------------------------------------------------------
 #
-# `gammx "task" -json` is a natural typo (many CLIs accept a single dash for
+# `octx "task" -json` is a natural typo (many CLIs accept a single dash for
 # long options), but argparse rejects it as an "unrecognized arguments"
 # token with no indication of what to do instead. The fix does not
 # silently accept the single-dash form -- `-json` is not `--json` and
@@ -48,16 +48,22 @@ class _FriendlyArgumentParser(argparse.ArgumentParser):
         super().error(message)
 
 
-# The command is installed under four names (see pyproject.toml): `gammx`,
-# compatibility aliases `gctx` and `octx`, and the spelled-out
-# `opencontextually`. Usage text and error messages should name whichever one
+# The command is installed under four names (see pyproject.toml): `octx`,
+# the spelled-out `opencontextually`, and the compatibility aliases `gctx`
+# and `gammx`. Usage text and error messages should name whichever one
 # the user actually typed, so this reads argv[0] rather than hardcoding a
 # single spelling.
 # argparse's own default does the same thing, but falls down for `python -m
 # opencontextually.cli`, where argv[0] is a path ending in "cli.py"; those
 # module-style invocations fall back to the primary name.
 _MODULE_INVOCATION_NAMES = {"cli.py", "__main__.py", "-c", ""}
-DEFAULT_PROG = "gammx"
+DEFAULT_PROG = "octx"
+
+# `gammx` was the primary name in 0.2.x. It still works, but prints a one-line
+# notice to stderr so scripts and muscle memory move to `octx` before the
+# alias is removed. stderr only: stdout (including --json) stays byte-identical
+# so anything parsing the output is unaffected.
+DEPRECATED_PROGS = {"gammx": "octx"}
 
 
 def _invoked_as() -> str:
@@ -65,9 +71,21 @@ def _invoked_as() -> str:
     return DEFAULT_PROG if name in _MODULE_INVOCATION_NAMES else name
 
 
+def _warn_if_deprecated(prog: str) -> None:
+    replacement = DEPRECATED_PROGS.get(prog)
+    if replacement:
+        print(
+            f"{prog}: note: this command has been renamed to '{replacement}'; "
+            f"'{prog}' will be removed in a future release.",
+            file=sys.stderr,
+        )
+
+
 def main(argv: list[str] | None = None) -> int:
+    prog = _invoked_as()
+    _warn_if_deprecated(prog)
     parser = _FriendlyArgumentParser(
-        prog=_invoked_as(),
+        prog=prog,
         description=(
             "Select the local files relevant to a task, bounded to a "
             "project root, with a reason for every inclusion."

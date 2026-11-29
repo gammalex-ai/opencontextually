@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The primary CLI command is now `octx`**, matching the package name
+  (*OpenContextually*). Documentation, examples, issue templates, and release
+  verification use `octx`. `opencontextually` and `gctx` keep working as
+  before.
+
+### Deprecated
+
+- **`gammx` is a deprecated alias.** It still runs the same command, but now
+  prints a one-line rename notice to stderr (stdout, including `--json`, is
+  unchanged). It will be removed in a future release; switch scripts to
+  `octx`.
+
 ## [0.2.5] - 2026-09-16
 
 ### Fixed

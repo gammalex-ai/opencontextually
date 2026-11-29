@@ -46,13 +46,14 @@ mcp = [
 ]
 
 [project.scripts]
-# `gammx` is the primary command. `gctx` and `octx` are kept as
-# backwards-compatible aliases for existing scripts, and `opencontextually`
-# remains the spelled-out form. All four are the same entry point.
-gammx = "opencontextually.cli:main"
-gctx = "opencontextually.cli:main"
+# `octx` is the primary command and `opencontextually` the spelled-out form.
+# `gctx` and `gammx` are kept as backwards-compatible aliases for existing
+# scripts; `gammx` prints a rename notice to stderr and will be removed in a
+# future release. All four are the same entry point.
 octx = "opencontextually.cli:main"
 opencontextually = "opencontextually.cli:main"
+gctx = "opencontextually.cli:main"
+gammx = "opencontextually.cli:main"
 opencontextually-mcp = "opencontextually.mcp:main"
 
 [tool.setuptools.packages.find]
